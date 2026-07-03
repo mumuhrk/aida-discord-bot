@@ -1,5 +1,9 @@
 # Aida — Discord YouTube Music Bot
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Node](https://img.shields.io/badge/node-22-339933?logo=node.js&logoColor=white)
+![discord.js](https://img.shields.io/badge/discord.js-14-5865F2?logo=discord&logoColor=white)
+
 A lightweight Discord music bot that streams YouTube audio into a voice channel,
 with a small REST API for remote control. Built with `discord.js` + `@discordjs/voice`,
 using `yt-dlp` for extraction and `ffmpeg` for transcoding.
@@ -75,6 +79,14 @@ To bypass YouTube bot-detection on some hosts, you can supply base64-encoded
 - `ffmpeg-static` and `play-dl` are listed in dependencies but not used at runtime
   (the system `ffmpeg` binary is spawned directly).
 
+## Related repositories
+
+Part of the **Aida** project:
+
+- 🤖 **aida-discord-bot** — this repo (Discord bot + REST API)
+- 🌐 [aida-website](https://github.com/mumuhrk/aida-website) — landing page, privacy & terms
+- 🧩 [aida-extension](https://github.com/mumuhrk/aida-extension) — Chrome extension
+
 ## License
 
-MIT
+[MIT](LICENSE)

@@ -2,6 +2,7 @@
   "name": "discord-youtube-bot",
   "version": "1.0.0",
   "description": "Discord Music Bot with Express API",
+  "license": "MIT",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
