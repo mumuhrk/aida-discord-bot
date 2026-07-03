@@ -80,6 +80,7 @@ function getProxy() {
 }
 
 const YT_BASE_OPTS = {
+    jsRuntimes: 'node',
     dumpJson: true,
     format: 'bestaudio/best',
     noWarnings: true,
