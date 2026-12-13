@@ -1,3 +1,11 @@
+[variables]
+# The install phase below downloads yt-dlp to /app, not to ytdl.js' default
+# of /usr/local/bin/yt-dlp.
+YT_DLP_PATH = "/app/yt-dlp"
+# youtube-dl-exec's postinstall fetches a second, unused yt-dlp from the
+# GitHub API, which rate-limits build IPs and fails the build.
+YOUTUBE_DL_SKIP_DOWNLOAD = "true"
+
 [phases.setup]
 nixPkgs = ["ffmpeg", "curl"]
 
