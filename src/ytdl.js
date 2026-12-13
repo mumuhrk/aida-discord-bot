@@ -79,6 +79,25 @@ function getProxy() {
     return proxy;
 }
 
+// yt-dlp can hang for minutes on a slow/blocked extraction. Edge proxies
+// (Cloudflare 524 etc.) give up first and answer the client with an HTML error
+// page, which breaks any caller doing res.json(). Kill it ourselves instead.
+const EXTRACT_TIMEOUT_MS = Number(process.env.YT_DLP_TIMEOUT_MS) || 45_000;
+const EXEC_OPTS = { timeout: EXTRACT_TIMEOUT_MS, killSignal: 'SIGKILL' };
+
+async function runYtdl(url, opts) {
+    try {
+        return await ytdlExec(url, opts, EXEC_OPTS);
+    } catch (err) {
+        if (err?.timedOut) {
+            const e = new Error(`yt-dlp timed out after ${EXTRACT_TIMEOUT_MS}ms`);
+            e.timedOut = true;
+            throw e;
+        }
+        throw err;
+    }
+}
+
 const YT_BASE_OPTS = {
     jsRuntimes: 'node',
     dumpJson: true,
@@ -98,7 +117,7 @@ function buildOpts(extra = {}) {
 async function extractWithRotation(url) {
     if (!cookieFiles.length) {
         try {
-            return await ytdlExec(url, buildOpts());
+            return await runYtdl(url, buildOpts());
         } catch (err) {
             const reason = classifyCookieError(err);
             if (reason) console.error(`🍪 [cookie] auth/extract failure (no cookies configured, matched: ${reason})`);
@@ -112,9 +131,10 @@ async function extractWithRotation(url) {
         const cookie = nextAliveCookie();
         if (!cookie) break;
         try {
-            return await ytdlExec(url, buildOpts({ cookies: cookie.path }));
+            return await runYtdl(url, buildOpts({ cookies: cookie.path }));
         } catch (err) {
             lastErr = err;
+            if (err?.timedOut) throw err;   // not the cookie's fault
             const reason = classifyCookieError(err);
             if (reason) {
                 cookie.alive = false;

@@ -118,6 +118,9 @@ function startApi(client) {
             videoInfo = await ytdlExec.extract(url.split('&')[0]);
         } catch (err) {
             console.error('yt-dlp error:', err?.stderr || err?.message || err);
+            if (err?.timedOut) {
+                return res.status(504).json({ error: 'Extraction timed out — try again' });
+            }
             if (err?.cookiesExhausted) {
                 return res.status(503).json({ error: 'มีผู้ใช้งานจำนวนมาก ลองอีกครั้งภายหลัง' });
             }
@@ -160,6 +163,30 @@ function startApi(client) {
         } catch (error) {
             return res.status(500).json({ success: false, error: error.message });
         }
+    });
+
+    app.get('/', (_req, res) => {
+        res.json({ name: 'aida-discord-bot', api: ['/api/health', '/api/play', '/api/queue', '/api/metrics'] });
+    });
+
+    // Anything unmatched must still be JSON — Express' default handler answers
+    // with an HTML page, which makes clients blow up on res.json() with
+    // "Unexpected token '<', \"<!doctype \"... is not valid JSON".
+    app.use((req, res) => {
+        res.status(404).json({ error: 'Not found', method: req.method, path: req.path });
+    });
+
+    // Same for thrown errors (bad JSON body, oversized body, unexpected crash).
+    app.use((err, req, res, _next) => {
+        if (res.headersSent) return;
+        if (err?.type === 'entity.parse.failed' || err instanceof SyntaxError) {
+            return res.status(400).json({ error: 'Malformed JSON body' });
+        }
+        if (err?.type === 'entity.too.large') {
+            return res.status(413).json({ error: 'Body too large' });
+        }
+        console.error('unhandled API error:', err?.stack || err);
+        res.status(err?.status || 500).json({ error: 'Internal server error' });
     });
 
     const PORT = process.env.PORT || 3000;
